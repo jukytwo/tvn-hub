@@ -1322,12 +1322,13 @@ function save(kind) {
 }
 
 // ---------- số liệu công khai ----------
-// Nhãn vùng chung với Nhiệt kế của TVN Insight (thư i-20261025-g7nk): mỗi điểm chỉ một nhãn, đúng 5 vùng
+// Nhãn vùng chung với Nhiệt kế của TVN Insight (thư i-20261025-g7nk): mỗi điểm chỉ một nhãn, đúng 5 vùng.
+// Ranh −50/−15/15/50 cùng dấu <= ở vung, màu gauge2, bdScore và extra._nguong (anh Vũ duyệt 19/12/2026).
 const vung = v => v === null || v === undefined ? "" : v <= -50 ? "Rất sợ" : v <= -15 ? "Lo ngại" : v <= 15 ? "Bình thường" : v <= 50 ? "Lạc quan" : "Hưng phấn";
 function gauge2(v, label, sub) {
   if (v === null || v === undefined) return '<div class="empty">Chưa đủ dữ liệu.</div>';
   const p = (v + 100) / 2, a = Math.PI * (1 - p / 100), x = 60 + 46 * Math.cos(a), y = 58 - 46 * Math.sin(a);
-  const col = v < -50 ? "#A93434" : v < -15 ? "#C2410C" : v <= 15 ? "#6B7585" : v <= 50 ? "#1E7A46" : "#0F766E";
+  const col = v <= -50 ? "#A93434" : v <= -15 ? "#C2410C" : v <= 15 ? "#6B7585" : v <= 50 ? "#1E7A46" : "#0F766E";
   return `<div class="gauge"><svg width="120" height="66" viewBox="0 0 120 66" aria-hidden="true"><path d="M14 58 A46 46 0 0 1 106 58" fill="none" stroke="var(--line)" stroke-width="10"/><line x1="60" y1="58" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="58" r="4" fill="${col}"/></svg><div><div class="gv" style="color:${col}">${sg(v)}</div><div><b>${esc(label)}</b></div>${sub ? `<div class="gl">${sub}</div>` : ""}</div></div>`;
 }
 const tbl = (head, rows) => `<div class="tbl"><table><thead><tr>${head.map(h => `<th${h[1] ? ' class="num"' : ""}>${h[0]}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
@@ -1418,7 +1419,7 @@ function bdCss() {
 }
 function bdScore(v) {
   if (v === null || v === undefined) return '<span class="bd-sc" style="background:#ECEFF3;color:#4A5466">—</span>';
-  const st = v <= -50 ? "background:#A93434;color:#fff" : v <= -15 ? "background:#F4C7C3;color:#7A1F1F" : v < 15 ? "background:#ECEFF3;color:#38404F" : v < 50 ? "background:#CDEBD8;color:#14532F" : "background:#1E7A46;color:#fff";
+  const st = v <= -50 ? "background:#A93434;color:#fff" : v <= -15 ? "background:#F4C7C3;color:#7A1F1F" : v <= 15 ? "background:#ECEFF3;color:#38404F" : v <= 50 ? "background:#CDEBD8;color:#14532F" : "background:#1E7A46;color:#fff";
   return `<span class="bd-sc" style="${st}">${(v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v)}</span>`;
 }
 function bdSub(btn) {
@@ -1501,7 +1502,7 @@ async function moKhoa() {
   const A = await napAuth();
   if (A) await A.san_sang;
   if (A && A.co("tam_ly")) {
-    if (D.khoa) { try { const tp = await A.layTraPhi("hub_tam_ly"); Object.assign(D.them, tp.them || {}); ["dong_ho", "tam_ly_bt"].forEach(k => { if (tp[k] !== undefined) D[k] = tp[k]; }); } catch (e) { KHOA = {quyen: "tam_ly"}; } }
+    if (D.khoa) { try { const tp = await A.layTraPhi("hub_tam_ly"); Object.assign(D.them, tp.them || {}); ["dong_ho", "tam_ly_bt", "hook"].forEach(k => { if (tp[k] !== undefined) D[k] = tp[k]; }); } catch (e) { KHOA = {quyen: "tam_ly"}; } }
   } else {
     KHOA = {quyen: "tam_ly"};
     ["dong_ho_tam_ly", "vi_tri_chu_ky", "la_ban", "doc_ky"].forEach(k => { if (D.them) D.them[k] = null; });
@@ -1522,7 +1523,7 @@ function renderData() {
   const HB = T.ham_y_bang || {}, NG = {}; ((T.ban_do_ham_y || {}).nganh || []).forEach(n => NG[n.nganh] = n);
   const parts = [], B = {hamy: [], cs: []}, P = (k, x) => { parts.push(x); if (k) B[k].push(x); };
   parts.push(`<div class="hook"><div class="lbl">Phát hiện nổi bật</div><div class="txt">${esc(D.hook)}</div></div>`);
-  parts.push(`<div class="grid kpis">${[[vn(K.n24), "bài trong 24 giờ"], [vn(K.nw), `bài trong ${K.W || 5} phiên`], [vn(K.posw), "bài tích cực 5 phiên"], [vn(K.negw), "bài tiêu cực 5 phiên"]].map(x => `<div class="kpi"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>` + (HB.kpi ? hyNote(HB.kpi) : ""));
+  parts.push(`<div class="grid kpis">${[[vn(K.n24), "bài trong 24 giờ"], [vn(K.nw), `bài trong ${K.W || 5} phiên`], [vn(K.posw), `bài tích cực ${K.W || 5} phiên`], [vn(K.negw), `bài tiêu cực ${K.W || 5} phiên`]].map(x => `<div class="kpi"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>` + (HB.kpi ? hyNote(HB.kpi) : ""));
   parts.push(`<div class="grid three">` +
     card("Đồng hồ hàm ý", "tâm lý đọc theo hàm ý, −100 đến +100", TL ? gauge2(TL.diem, vung(TL.diem), TL.thanh_phan.map(p => `${esc(p.ten)} ${sg(p.diem)} (×${vn(p.trong_so, 2)})`).join("<br>")) : KHOA ? oKhoa() : '<div class="empty">—</div>') +
     card("Đáy, hồi phục hay đỉnh", "", VT ? `<div class="phase">${esc(VT.nhan)}</div>${(VT.can_cu || []).map(x => `<div class="small">${esc(x)}</div>`).join("")}` : KHOA ? oKhoa() : '<div class="empty">—</div>') +
